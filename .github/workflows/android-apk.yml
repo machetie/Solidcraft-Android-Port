@@ -18,11 +18,20 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+      # A free runner has 16 GB: the kernel's big crates run it out of memory without this.
+      - name: Swap, and fewer compiles at once
+        run: |
+          sudo fallocate -l 24G /swap-build
+          sudo chmod 600 /swap-build
+          sudo mkswap /swap-build
+          sudo swapon /swap-build
+          echo "CARGO_BUILD_JOBS=2" >> "$GITHUB_ENV"
+          free -g; df -h /
       - name: Rust, cargo-ndk and the NDK
         run: |
           rustup show active-toolchain || rustup toolchain install
@@ -31,6 +40,8 @@ jobs:
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" > /dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          cache-on-failure: true
       # The same key for every build, or Android refuses to update an installed copy.
       - name: Signing key
         env:
@@ -57,22 +68,34 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: app
-            areas: '"touch input" "crash reports" "dragged part" "agents and the mcp"'
+            areas: '"touch input" "crash reports" "dragged part"'
+          - name: agents
+            areas: '"agents and the mcp" "design files"'
           - name: engine
-            areas: '"design files" "memory on android" "opengl es" "typescript" "gpu tessellation" "plugins" "eframe"'
+            areas: '"memory on android" "opengl es" "typescript" "gpu tessellation" "plugins" "eframe"'
     env:
       CARGO_INCREMENTAL: 0
+      PYTHONUNBUFFERED: 1
       CARGO_PROFILE_DEV_DEBUG: 0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/lib/android
+      # A free runner has 16 GB: the kernel's big crates run it out of memory without this.
+      - name: Swap, and fewer compiles at once
+        run: |
+          sudo fallocate -l 24G /swap-build
+          sudo chmod 600 /swap-build
+          sudo mkswap /swap-build
+          sudo swapon /swap-build
+          echo "CARGO_BUILD_JOBS=2" >> "$GITHUB_ENV"
+          free -g; df -h /
       - name: Software Vulkan, for the viewport tests
         run: |
           sudo apt-get update
@@ -81,6 +104,7 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           key: ${{ matrix.name }}
+          cache-on-failure: true
       - name: The port's marked fixes
         run: python3 scripts/android-port.py markers
       - name: The areas' tests
