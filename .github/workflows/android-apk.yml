@@ -49,6 +49,8 @@ jobs:
         run: |
           if [ -n "$KEYSTORE" ]; then
             mkdir -p ~/.android
+            # The runner sets XDG_CONFIG_HOME, and Gradle would look for the key there.
+            echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
             base64 -d <<< "$KEYSTORE" > ~/.android/debug.keystore
           else
             echo "::warning::No ANDROID_DEBUG_KEYSTORE secret: signed with a one-off key"
