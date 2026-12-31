@@ -238,6 +238,8 @@ fn touch(app: &mut SolveApp, ui: &mut egui::Ui) {
         let magnifier = setting::finger_magnifier(app, ui);
         crate::scenario::publish_target("prefs:finger_magnifier", magnifier.rect);
         finger_hold(app, ui);
+        let pad = setting::number_pad(app, ui);
+        crate::scenario::publish_target("prefs:number_pad", pad.rect);
         let twist = setting::touch_twist_turns(app, ui);
         crate::scenario::publish_target("prefs:touch_twist_turns", twist.rect);
         if app.preferences.touch_twist_turns {

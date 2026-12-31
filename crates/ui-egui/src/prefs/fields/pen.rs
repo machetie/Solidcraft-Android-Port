@@ -14,6 +14,9 @@ macro_rules! pen_preferences {
             finger_magnifier: bool = true, PAGE_PEN => check_id_help("prefs.finger_magnifier", "prefs.finger_magnifier_tip");
             /// SolidCraft (Android port), port issue #27: the key learned as the pen's button.
             pen_key: Option<crate::pen_key::PenKey> = None, PAGE_PEN;
+            /// A value field tapped with a finger or a pen, and the sketch dimension box, show the number
+            /// pad (#24022). Off: neither does, for a pointer the system takes for a pen (#33837).
+            number_pad: bool = true, PAGE_PEN => check_id_help("prefs.number_pad", "prefs.number_pad_tip");
             /// A pen's right-click in the view opens the pen wheel (on) or the menu a mouse gets (off).
             pen_wheel: bool = true, PAGE_PEN;
             /// Clockwise command overrides; all selection slots preserve the original wheel.
