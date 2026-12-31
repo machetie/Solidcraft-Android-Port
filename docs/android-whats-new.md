@@ -5,6 +5,7 @@ until the next upstream release (0.24.0a, then 0.24.0b…). APKs:
 [releases](https://github.com/deveshrai/Solidcraft-Android-Port/releases). What is still wrong or
 missing: [android-known-issues.md](android-known-issues.md).
 
+- [0.78.0](#0780): upstream 0.78.0 (glowing bodies and faces, Rib and Web ends set one by one, Profile Offset, OpenSCAD export, many modelling fixes); keep a copy of a design before you save it in this version
 - [0.77.0a](#0770a): upstream 0.77.0 (measure in a section, Rib and Web in a direction, Form Revolve, many modelling fixes); a pen's button can be learned ([#27](https://github.com/deveshrai/Solidcraft-Android-Port/issues/27)); the pointer in older desktop windows ([#9](https://github.com/deveshrai/Solidcraft-Android-Port/issues/9), [#10](https://github.com/deveshrai/Solidcraft-Android-Port/issues/10)); keep a copy of a design before you save it in this version
 - [0.76.0a](#0760a): upstream 0.76.0 (large designs show at once, Thicken with a changing wall, a 3D printing allowance for Hole, many modelling fixes); keep a copy of a design before you save it in this version
 - [0.75.0a](#0750a): upstream 0.75.0 (Press Pull moves a whole face, centre lines in drawings, packed STEP files, faster STEP import, many modelling fixes); keep a copy of a design before you save it in this version
@@ -47,6 +48,33 @@ missing: [android-known-issues.md](android-known-issues.md).
 - [0.23.0a](#0230a): gears, upstream 0.23.0
 - [0.22.0a](#0220a): helical B-rep threads, upstream 0.22.0
 - [0.21.0a](#0210a): the first lettered release, upstream 0.21.0
+
+## 0.78.0
+
+**Keep a copy of a design before you save it in 0.78.0.** The design format is now 108 (0.77.0a wrote
+107): an earlier release warns when it opens the newer file, and something may be missing.
+
+**The weight of a design can change when you open it.** Copies made by Pattern or Mirror of features now
+have the material and colour of what they copy; the shape stays
+([#43019](https://github.com/tangency-labs/solidcraft/pull/43019)).
+
+Some tools can still give a wrong part without a warning, among them **Fillet**, **Shell**, **Offset
+Face** and editing a **Hole**: check the volume, or look at a section. The full list is upstream's
+**Known problems** for [0.78.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.78.0).
+
+**On Android:** the port's own additions are those of 0.77.0a. The number pad for values can now be turned
+off, in **Settings › Input › Pen & Touch** (upstream's switch). Not yet tested on a device.
+
+**Upstream 0.78.0**, the parts you will notice most:
+
+- **Glow:** bodies, faces and components can glow like a lit LED.
+- **Rib and Web:** each end is set on its own, with drag handles in the model.
+- **Extrude:** **Profile Offset** gives a pin and its hole a printing clearance from one sketch;
+  **Follow Sketch** takes in what you draw in the sketch later.
+- **Measure:** **Keep** saves a measurement with the design and measures it again after every change.
+- **Forms:** **Edit by Curve** shapes a chain of cage edges.
+- **Export:** OpenSCAD, and STEP AP242 Edition 2.
+- **Fixed:** many wrong or refused parts in Fillet, Chamfer, Shell, sheet metal and other tools.
 
 ## 0.77.0a
 

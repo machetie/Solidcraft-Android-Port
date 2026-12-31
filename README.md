@@ -10,7 +10,7 @@ any Android device, on HP and Dell XPS Googlebooks.*
 
 **This is SolidCraft for Android and Googlebook OS.** It is upstream
 [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft), kept up to date with every
-upstream release (now **0.64.0**), as an app for Android phones, tablets and foldables, Samsung DeX,
+upstream release (now **0.78.0**), as an app for Android phones, tablets and foldables, Samsung DeX,
 and Googlebooks, Google's laptops whose Googlebook OS is Android-based. Current release:
 **0.64.0a** ([APKs](https://github.com/deveshrai/Solidcraft-Android-Port/releases/latest): arm64 for
 phones, tablets and Snapdragon Googlebooks; x86_64 for Intel Googlebooks).
@@ -25,6 +25,8 @@ phones, tablets and Snapdragon Googlebooks; x86_64 for Intel Googlebooks).
 Everything else is upstream's, unchanged: the sketcher and solver, every feature and workspace,
 exact modelled threads, and since 0.41 **plugins**, the first of them
 [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears), an involute gear generator.
+
+**New in 0.78.0:** upstream's 0.78.0: glowing bodies and faces, Rib and Web ends set one by one, Extrude with a Profile Offset, OpenSCAD export, and many modelling fixes. **Keep a copy of a design before you save it in this version**, and see [what's new](docs/android-whats-new.md#0780).
 
 **New in 0.77.0a:** upstream's 0.77.0: measure in a section, Rib and Web in a direction, Form Revolve, and many modelling fixes; and a pen's button can be learned. **Some saved sketches move when you open them, so keep a copy of a design first**, and see [what's new](docs/android-whats-new.md#0770a).
 
