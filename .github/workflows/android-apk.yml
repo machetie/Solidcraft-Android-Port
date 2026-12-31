@@ -1,0 +1,87 @@
+# The Android port: builds the arm64 APK and runs the port's own tests
+# (scripts/android-port-areas.json). The APK is on the run's page, under Artifacts.
+name: Android APK
+
+on:
+  push:
+    branches: [main, "merge/**"]
+    paths-ignore: ["docs/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+      - name: Rust, cargo-ndk and the NDK
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;29.0.14206865" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      # The same key for every build, or Android refuses to update an installed copy.
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            mkdir -p ~/.android
+            base64 -d <<< "$KEYSTORE" > ~/.android/debug.keystore
+          else
+            echo "::warning::No ANDROID_DEBUG_KEYSTORE secret: signed with a one-off key"
+          fi
+      - name: Build the APK
+        working-directory: apps/solidcraft-android/android
+        run: ./gradlew --no-daemon --console=plain assembleDebug -Psolidcraft.abis=arm64-v8a
+      - name: Check the signature
+        run: |
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs \
+            apps/solidcraft-android/android/app/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SolidCraft-android-arm64
+          path: apps/solidcraft-android/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: app
+            areas: '"touch input" "crash reports" "dragged part" "agents and the mcp"'
+          - name: engine
+            areas: '"design files" "memory on android" "opengl es" "typescript" "gpu tessellation" "plugins" "eframe"'
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/lib/android
+      - name: Software Vulkan, for the viewport tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          key: ${{ matrix.name }}
+      - name: The port's marked fixes
+        run: python3 scripts/android-port.py markers
+      - name: The areas' tests
+        run: python3 scripts/android-port.py tests ${{ matrix.areas }}
